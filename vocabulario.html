@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Monde de l'École — Vocabulario</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d14;
+    --surface: #16161f;
+    --card: #1e1e2e;
+    --border: #2a2a3e;
+    --accent: #7c6af7;
+    --accent2: #f7c66a;
+    --accent3: #6af7c6;
+    --text: #eeeef4;
+    --muted: #7878a0;
+    --success: #4cdd7a;
+    --error: #f76a6a;
+    --warn: #f7c66a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+  }
+
+  /* ====== HEADER ====== */
+  header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--accent); letter-spacing: -0.02em; }
+  .logo span { color: var(--accent2); }
+  .stats-bar { margin-left: auto; display: flex; gap: 1.5rem; font-size: 0.75rem; color: var(--muted); }
+  .stat { display: flex; flex-direction: column; align-items: center; }
+  .stat strong { color: var(--text); font-size: 1rem; }
+
+  /* ====== NAV TABS ====== */
+  nav {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    background: var(--surface); overflow-x: auto; flex-wrap: nowrap;
+    padding: 0 1rem;
+  }
+  nav button {
+    background: none; border: none; color: var(--muted);
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.8rem;
+    padding: 1rem 1.2rem; cursor: pointer; white-space: nowrap;
+    border-bottom: 3px solid transparent; transition: all 0.2s; letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ====== MAIN LAYOUT ====== */
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+
+  /* ====== CATEGORY FILTER ====== */
+  .filter-row {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+  }
+  .filter-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    font-family: 'Space Mono', monospace; font-size: 0.7rem; padding: 0.4rem 0.8rem;
+    cursor: pointer; border-radius: 2rem; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+
+  /* ====== FLASHCARD MODE ====== */
+  .flashcard-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 2rem; padding: 2rem 0;
+  }
+  .flashcard-counter { color: var(--muted); font-size: 0.8rem; }
+  .flashcard-scene { width: 100%; max-width: 520px; height: 260px; perspective: 1200px; cursor: pointer; }
+  .flashcard-inner {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d; transition: transform 0.5s ease;
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute; inset: 0; border-radius: 1rem;
+    backface-visibility: hidden; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.8rem;
+    border: 1px solid var(--border);
+  }
+  .flashcard-front { background: var(--card); }
+  .flashcard-back { background: linear-gradient(135deg, #1a1a2e, #16213e); transform: rotateY(180deg); }
+  .flashcard-lang { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .flashcard-word { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; text-align: center; padding: 0 2rem; }
+  .flashcard-front .flashcard-word { color: var(--accent2); }
+  .flashcard-back .flashcard-word { color: var(--accent3); }
+  .flashcard-cat { font-size: 0.7rem; color: var(--muted); }
+  .flip-hint { color: var(--muted); font-size: 0.75rem; }
+
+  .flashcard-controls { display: flex; gap: 1rem; }
+  .btn { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.05em;
+    padding: 0.7rem 1.5rem; border: none; border-radius: 0.4rem; cursor: pointer; transition: all 0.15s; }
+  .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.15); }
+  .btn-success { background: var(--success); color: #0d0d14; }
+  .btn-danger { background: var(--error); color: #fff; }
+  .btn-warn { background: var(--warn); color: #0d0d14; }
+
+  /* ====== PRACTICE MODE ====== */
+  .practice-wrap { display: flex; flex-direction: column; gap: 1.5rem; }
+  .practice-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.5rem;
+    transition: border-color 0.3s;
+  }
+  .practice-card.correct { border-color: var(--success); }
+  .practice-card.wrong { border-color: var(--error); }
+  .practice-q-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .practice-q { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--accent2); margin-bottom: 1rem; }
+  .practice-input {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 0.4rem;
+    color: var(--text); font-family: 'Space Mono', monospace; font-size: 0.9rem;
+    padding: 0.7rem 1rem; outline: none; transition: border-color 0.2s;
+  }
+  .practice-input:focus { border-color: var(--accent); }
+  .practice-input.correct { border-color: var(--success); color: var(--success); }
+  .practice-input.wrong { border-color: var(--error); color: var(--error); }
+  .practice-feedback { margin-top: 0.5rem; font-size: 0.8rem; min-height: 1.2rem; }
+  .practice-feedback.ok { color: var(--success); }
+  .practice-feedback.err { color: var(--error); }
+  .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+
+  /* ====== EXAM MODE ====== */
+  .exam-header { background: var(--card); border-radius: 0.75rem; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem;
+    display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
+  .exam-timer { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--accent2); }
+  .exam-timer.urgent { color: var(--error); animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .exam-progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+  .exam-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+  .exam-results { text-align: center; padding: 3rem 1rem; }
+  .exam-score { font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800; }
+  .exam-score.good { color: var(--success); }
+  .exam-score.bad { color: var(--error); }
+  .exam-score.mid { color: var(--warn); }
+  .result-details { margin-top: 2rem; text-align: left; display: flex; flex-direction: column; gap: 0.5rem; }
+  .result-row { display: flex; justify-content: space-between; padding: 0.5rem; border-radius: 0.3rem; font-size: 0.85rem; }
+  .result-row.ok { background: rgba(76,221,122,0.1); }
+  .result-row.err { background: rgba(247,106,106,0.1); }
+
+  /* ====== FILL BLANK MODE ====== */
+  .fill-sentence {
+    background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem;
+    padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .fill-text { font-size: 1.1rem; line-height: 2; }
+  .fill-blank {
+    display: inline-block; min-width: 120px; border-bottom: 2px solid var(--accent);
+    margin: 0 4px; padding: 0 4px; background: none; color: var(--accent2);
+    font-family: 'Space Mono', monospace; font-size: 1rem; outline: none;
+    border-top: none; border-left: none; border-right: none;
+  }
+  .fill-blank.correct { border-color: var(--success); color: var(--success); }
+  .fill-blank.wrong { border-color: var(--error); color: var(--error); }
+
+  /* ====== MATCHING GAME ====== */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .match-col { display: flex; flex-direction: column; gap: 0.5rem; }
+  .match-item {
+    background: var(--card); border: 2px solid var(--border); border-radius: 0.5rem;
+    padding: 0.8rem 1rem; cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+    text-align: center;
+  }
+  .match-item:hover { border-color: var(--accent); }
+  .match-item.selected { border-color: var(--accent2); background: rgba(247,198,106,0.1); }
+  .match-item.matched { border-color: var(--success); background: rgba(76,221,122,0.1); color: var(--success); cursor: default; }
+  .match-item.wrong-match { border-color: var(--error); animation: shake 0.3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  /* ====== MULTIPLE CHOICE ====== */
+  .mc-card { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 2rem; }
+  .mc-question { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent2); margin-bottom: 1.5rem; text-align: center; }
+  .mc-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .mc-opt {
+    background: var(--bg); border: 2px solid var(--border); border-radius: 0.5rem;
+    padding: 1rem; cursor: pointer; font-size: 0.9rem; text-align: center; transition: all 0.2s;
+  }
+  .mc-opt:hover { border-color: var(--accent); }
+  .mc-opt.correct { border-color: var(--success); background: rgba(76,221,122,0.1); color: var(--success); }
+  .mc-opt.wrong { border-color: var(--error); background: rgba(247,106,106,0.1); color: var(--error); }
+  .mc-opt.disabled { cursor: default; pointer-events: none; }
+
+  /* ====== BROWSE MODE ====== */
+  .browse-section { margin-bottom: 2rem; }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.75rem;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border);
+  }
+  .browse-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.5rem; }
+  .browse-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 0.5rem;
+    padding: 0.7rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  }
+  .browse-fr { color: var(--accent2); font-weight: 700; font-size: 0.85rem; }
+  .browse-es { color: var(--muted); font-size: 0.75rem; }
+
+  /* ====== SCROLL BAR ====== */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ====== HIDDEN ====== */
+  .hidden { display: none !important; }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  .score-badge {
+    background: var(--accent); color: #fff; font-family:'Syne',sans-serif;
+    font-size:0.7rem; font-weight:700; padding:0.25rem 0.6rem; border-radius:1rem;
+  }
+  /* ====== MOBILE IMPROVEMENTS ====== */
+  @media (max-width: 600px) {
+    header { padding: 0.9rem 1rem; }
+    .logo { font-size: 1rem; }
+    .stats-bar { gap: 0.8rem; font-size: 0.65rem; }
+    .stat strong { font-size: 0.9rem; }
+
+    nav button { font-size: 0.7rem; padding: 0.85rem 0.8rem; }
+
+    main { padding: 1rem 0.75rem; }
+
+    .filter-btn { font-size: 0.72rem; padding: 0.5rem 0.9rem; min-height: 36px; }
+
+    /* Flashcard bigger on mobile */
+    .flashcard-scene { height: 220px; }
+    .flashcard-word { font-size: 1.4rem; }
+    .flashcard-controls { flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+    .flashcard-controls .btn { flex: 1 1 40%; min-height: 48px; font-size: 0.8rem; }
+    .flip-hint { font-size: 0.7rem; }
+
+    /* Bigger touch targets for buttons */
+    .btn { min-height: 48px; padding: 0.8rem 1.2rem; font-size: 0.8rem; }
+    .btn-row { gap: 0.5rem; }
+    .btn-row .btn { flex: 1 1 auto; }
+
+    /* Practice inputs bigger */
+    .practice-input { font-size: 1rem; padding: 0.9rem 1rem; min-height: 48px; }
+    .practice-q { font-size: 1.1rem; }
+
+    /* MC single column on small screens */
+    .mc-options { grid-template-columns: 1fr; }
+    .mc-opt { min-height: 52px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+    .mc-question { font-size: 1.15rem; }
+
+    /* Matching smaller text but bigger tap area */
+    .match-item { padding: 0.9rem 0.5rem; font-size: 0.75rem; min-height: 52px;
+      display: flex; align-items: center; justify-content: center; }
+    .match-grid { gap: 0.4rem; }
+
+    /* Browse single column */
+    .browse-grid { grid-template-columns: 1fr; }
+
+    /* Exam */
+    .exam-timer { font-size: 1.4rem; }
+    .exam-score { font-size: 3rem; }
+    .result-row { flex-direction: column; gap: 0.2rem; font-size: 0.78rem; }
+  }
+
+  @media (min-width: 601px) and (max-width: 900px) {
+    .mc-options { grid-template-columns: 1fr 1fr; }
+    .flashcard-scene { height: 240px; }
+    .btn { min-height: 44px; }
+    .practice-input { min-height: 44px; }
+    .match-item { min-height: 48px; }
+  }
+
+  /* Touch-friendly active states (no hover flicker on iOS) */
+  @media (hover: none) {
+    .btn:active { filter: brightness(0.85); transform: scale(0.97); }
+    .mc-opt:active { border-color: var(--accent); background: rgba(124,106,247,0.15); }
+    .match-item:active { border-color: var(--accent2); }
+    .filter-btn:active { background: var(--accent); color: #fff; }
+  }
+
+  /* Swipe indicator on flashcard */
+  .swipe-hint {
+    display: none;
+    color: var(--muted); font-size: 0.7rem; text-align: center; margin-top: -0.5rem;
+  }
+  @media (hover: none) {
+    .flip-hint { display: none; }
+    .swipe-hint { display: block; }
+  }
+  .btn-reset {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    font-size: 1rem; width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+    padding: 0; flex-shrink: 0;
+  }
+  .btn-reset:hover { border-color: var(--error); color: var(--error); transform: rotate(-40deg); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Le Monde de l'<span>École</span></div>
+  <div class="stats-bar">
+    <div class="stat"><strong id="total-terms">0</strong><span>términos</span></div>
+    <div class="stat"><strong id="mastered-count">0</strong><span>dominados</span></div>
+    <button class="btn-reset" onclick="resetMastered()" title="Resetear dominados">↺</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchMode('browse')">📚 Ver todo</button>
+  <button onclick="switchMode('flashcard')">🃏 Flashcards</button>
+  <button onclick="switchMode('practice')">✏️ Práctica</button>
+  <button onclick="switchMode('multichoice')">🎯 Test</button>
+  <button onclick="switchMode('matching')">🔗 Emparejar</button>
+  <button onclick="switchMode('exam')">📝 Examen</button>
+</nav>
+
+<main>
+  <!-- FILTER ROW (shared) -->
+  <div class="filter-row" id="filter-row">
+    <button class="filter-btn active" onclick="setCategory('all', this)">Todos</button>
+    <button class="filter-btn" onclick="setCategory('verbes', this)">Verbos</button>
+    <button class="filter-btn" onclick="setCategory('matières', this)">Materias</button>
+    <button class="filter-btn" onclick="setCategory('lieux', this)">Lugares</button>
+    <button class="filter-btn" onclick="setCategory('personnes', this)">Personas</button>
+    <button class="filter-btn" onclick="setCategory('sup', this)">Vocabulario +</button>
+  </div>
+
+  <!-- BROWSE -->
+  <div id="panel-browse" class="mode-panel active"></div>
+
+  <!-- FLASHCARD -->
+  <div id="panel-flashcard" class="mode-panel">
+    <div class="flashcard-wrap">
+      <div class="flashcard-counter" id="fc-counter"></div>
+      <div class="flashcard-scene" onclick="flipCard()">
+        <div class="flashcard-inner" id="fc-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="flashcard-lang">🇪🇸 ESPAÑOL</div>
+            <div class="flashcard-word" id="fc-front"></div>
+            <div class="flashcard-cat" id="fc-cat"></div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="flashcard-lang">🇫🇷 FRANCÉS</div>
+            <div class="flashcard-word" id="fc-back"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flip-hint">👆 Haz clic para voltear</div>
+      <div class="swipe-hint">← desliza · toca para voltear · desliza →</div>
+      <div class="flashcard-controls">
+        <button class="btn btn-danger" onclick="fcMark(false)">✗ No lo sé</button>
+        <button class="btn btn-ghost" onclick="fcNav(-1)">← Anterior</button>
+        <button class="btn btn-ghost" onclick="fcNav(1)">Siguiente →</button>
+        <button class="btn btn-success" onclick="fcMark(true)">✓ Lo sé</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE -->
+  <div id="panel-practice" class="mode-panel">
+    <div class="btn-row" style="margin-bottom:1rem">
+      <button class="btn btn-primary" onclick="startPractice()">🔀 Nueva práctica</button>
+      <button class="btn btn-ghost" onclick="checkAllPractice()">✓ Corregir todo</button>
+    </div>
+    <div id="practice-cards"></div>
+  </div>
+
+  <!-- MULTIPLE CHOICE -->
+  <div id="panel-multichoice" class="mode-panel">
+    <div id="mc-area"></div>
+  </div>
+
+  <!-- MATCHING -->
+  <div id="panel-matching" class="mode-panel">
+    <div class="btn-row" style="margin-bottom:1rem;align-items:center">
+      <button class="btn btn-primary" onclick="startMatching()">🔀 Nueva partida</button>
+      <div class="score-badge" id="match-score">0 / 0</div>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="match-left"></div>
+      <div class="match-col" id="match-right"></div>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div id="panel-exam" class="mode-panel">
+    <div id="exam-area"></div>
+  </div>
+</main>
+
+<script>
+// ============================================================
+// VOCABULARY DATA
+// ============================================================
+const vocab = [
+  // VERBOS
+  { fr: "Apprendre par cœur", es: "Aprender de memoria", cat: "verbes" },
+  { fr: "Avoir la moyenne", es: "Aprobar", cat: "verbes" },
+  { fr: "Avoir une mauvaise note", es: "Tener una mala nota", cat: "verbes" },
+  { fr: "Évaluer", es: "Evaluar", cat: "verbes" },
+  { fr: "Faire une pause", es: "Coger un descanso", cat: "verbes" },
+  { fr: "Faire un exposé", es: "Hacer una exposición", cat: "verbes" },
+  { fr: "Mémoriser", es: "Memorizar", cat: "verbes" },
+  { fr: "Obtenir un diplôme", es: "Obtener un título", cat: "verbes" },
+  { fr: "Participer", es: "Participar", cat: "verbes" },
+  { fr: "Poser une question", es: "Hacer una pregunta", cat: "verbes" },
+  { fr: "Rédiger", es: "Redactar", cat: "verbes" },
+  { fr: "Redoubler", es: "Repetir el curso", cat: "verbes" },
+  { fr: "Réfléchir", es: "Reflexionar", cat: "verbes" },
+  { fr: "Réviser", es: "Revisar", cat: "verbes" },
+  { fr: "Se concentrer", es: "Concentrarse", cat: "verbes" },
+  { fr: "S'organiser", es: "Organizarse", cat: "verbes" },
+  { fr: "S'inscrire", es: "Inscribirse, matricularse", cat: "verbes" },
+  { fr: "Stresser", es: "Estresarse", cat: "verbes" },
+  { fr: "Tricher", es: "Hacer trampa, copiarse", cat: "verbes" },
+  // MATIÈRES
+  { fr: "L'allemand", es: "Alemán", cat: "matières" },
+  { fr: "L'anglais", es: "Inglés", cat: "matières" },
+  { fr: "L'art plastique", es: "Plástica", cat: "matières" },
+  { fr: "La chimie", es: "Química", cat: "matières" },
+  { fr: "L'EPS", es: "Educación física", cat: "matières" },
+  { fr: "L'espagnol", es: "Lengua", cat: "matières" },
+  { fr: "Le français", es: "Francés", cat: "matières" },
+  { fr: "La géographie", es: "Geografía", cat: "matières" },
+  { fr: "L'histoire", es: "Historia", cat: "matières" },
+  { fr: "Les langues vivantes", es: "Los idiomas", cat: "matières" },
+  { fr: "Les mathématiques", es: "Matemáticas", cat: "matières" },
+  { fr: "La musique", es: "Música", cat: "matières" },
+  { fr: "La physique", es: "Física", cat: "matières" },
+  { fr: "SVT", es: "Biología y geología", cat: "matières" },
+  { fr: "La technologie", es: "Tecnología", cat: "matières" },
+  { fr: "Une activité extra scolaire", es: "Actividad extraescolar", cat: "matières" },
+  // LIEUX
+  { fr: "La bibliothèque (CDI)", es: "Biblioteca", cat: "lieux" },
+  { fr: "La cantine", es: "El comedor", cat: "lieux" },
+  { fr: "La cour de récréation", es: "El patio", cat: "lieux" },
+  { fr: "Le gymnase", es: "Un gimnasio", cat: "lieux" },
+  { fr: "Le laboratoire", es: "El laboratorio", cat: "lieux" },
+  { fr: "Le préau", es: "El porche", cat: "lieux" },
+  { fr: "Le terrain de foot", es: "La cancha de fútbol", cat: "lieux" },
+  { fr: "La salle de classe", es: "El aula", cat: "lieux" },
+  { fr: "La salle d'informatique", es: "La sala de informática", cat: "lieux" },
+  { fr: "Le secrétariat", es: "La secretaría", cat: "lieux" },
+  { fr: "L'accueil", es: "La recepción", cat: "lieux" },
+  { fr: "L'infirmerie", es: "La enfermería", cat: "lieux" },
+  { fr: "La cafétéria", es: "La cafetería", cat: "lieux" },
+  { fr: "Le bureau du directeur", es: "El despacho del director", cat: "lieux" },
+  { fr: "La salle de projets", es: "La sala de proyectos", cat: "lieux" },
+  // PERSONNES
+  { fr: "Un agent d'entretien", es: "Un empleado de limpieza", cat: "personnes" },
+  { fr: "Un collégien", es: "Un alumno de 6º prim a 3º ESO", cat: "personnes" },
+  { fr: "Un cuisinier", es: "Un cocinero", cat: "personnes" },
+  { fr: "Le directeur", es: "El director", cat: "personnes" },
+  { fr: "Un étudiant", es: "Un estudiante (université)", cat: "personnes" },
+  { fr: "Un élève", es: "Un alumno (en general)", cat: "personnes" },
+  { fr: "Un lycéen", es: "Un alumno de 4º ESO o bachillerato", cat: "personnes" },
+  { fr: "Un pensionnaire", es: "Un internado", cat: "personnes" },
+
+  { fr: "Un professeur", es: "Un profesor", cat: "personnes" },
+  { fr: "Le professeur principal", es: "El tutor", cat: "personnes" },
+  { fr: "Un surveillant", es: "El bedel", cat: "personnes" },
+  // VOCABULAIRE SUPPLÉMENTAIRE
+  { fr: "Les connaissances", es: "Los conocimientos", cat: "sup" },
+  { fr: "Un diplôme", es: "Un título", cat: "sup" },
+  { fr: "L'enseignement", es: "La enseñanza", cat: "sup" },
+  { fr: "Une épreuve", es: "Una prueba", cat: "sup" },
+  { fr: "Les études", es: "Los estudios", cat: "sup" },
+  { fr: "Étudier à l'étranger", es: "Estudiar en el extranjero", cat: "sup" },
+  { fr: "Faire des recherches", es: "Buscar información", cat: "sup" },
+  { fr: "Une filière", es: "Una rama / carrera", cat: "sup" },
+  { fr: "Mettre en pratique", es: "Poner en práctica", cat: "sup" },
+  { fr: "Un programme d'échange", es: "Un programa de intercambio", cat: "sup" },
+  { fr: "La récréation", es: "El recreo", cat: "sup" },
+  { fr: "La théorie", es: "La teoría", cat: "sup" },
+  { fr: "Le travail collaboratif", es: "El trabajo colaborativo", cat: "sup" },
+  { fr: "Trouver sa voie", es: "Encontrar su camino", cat: "sup" },
+  { fr: "Le brevet", es: "Título al finalizar 3º ESO en Francia", cat: "sup" },
+  { fr: "Le baccalauréat", es: "Título al finalizar 2º Bachillerato en Francia", cat: "sup" },
+  { fr: "Un master", es: "Un máster", cat: "sup" },
+  { fr: "Un doctorat", es: "Un doctorado", cat: "sup" },
+];
+
+document.getElementById('total-terms').textContent = vocab.length;
+
+let currentCategory = 'all';
+let mastered = new Set();
+let fcIndex = 0;
+let practiceDir = 'fr-es';
+// Matching state
+let matchSelected = null;
+let matchCorrectPairs = 0;
+let matchTotal = 0;
+// Exam state
+let examItems = [], examAnswers = [], examStartTime, examTimer;
+// MC state
+let mcIndex = 0, mcItems = [], mcScore = 0;
+
+function getFiltered() {
+  if (currentCategory === 'all') return vocab;
+  return vocab.filter(v => v.cat === currentCategory);
+}
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+// ============================================================
+function setCategory(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const active = document.querySelector('.mode-panel.active');
+  if (active) {
+    const id = active.id.replace('panel-', '');
+    renderMode(id);
+  }
+}
+
+function switchMode(mode) {
+  document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + mode).classList.add('active');
+  event.currentTarget.classList.add('active');
+  renderMode(mode);
+}
+
+function renderMode(mode) {
+  if (mode === 'browse') renderBrowse();
+  else if (mode === 'flashcard') renderFlashcard();
+  else if (mode === 'practice') startPractice();
+  else if (mode === 'multichoice') startMC();
+  else if (mode === 'matching') startMatching();
+
+  else if (mode === 'exam') renderExamStart();
+}
+
+// ============================================================
+// BROWSE
+// ============================================================
+function renderBrowse() {
+  const cats = currentCategory === 'all'
+    ? ['verbes','matières','lieux','personnes','sup']
+    : [currentCategory];
+  const labels = { verbes:'Los Verbos', matières:'Las Materias', lieux:'Los Lugares del Colegio', personnes:'Las Personas', sup:'Vocabulario Suplementario' };
+  let html = '';
+  for (const cat of cats) {
+    const items = vocab.filter(v => v.cat === cat);
+    html += `<div class="browse-section">
+      <div class="section-title">${labels[cat]}</div>
+      <div class="browse-grid">
+        ${items.map(v => `<div class="browse-item">
+          <span class="browse-fr">${v.fr}</span>
+          <span class="browse-es">${v.es}</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  document.getElementById('panel-browse').innerHTML = html;
+}
+
+// ============================================================
+// FLASHCARD
+// ============================================================
+function renderFlashcard() {
+  const items = getFiltered();
+  if (!items.length) return;
+  fcIndex = Math.max(0, Math.min(fcIndex, items.length - 1));
+  document.getElementById('fc-inner').classList.remove('flipped');
+  const item = items[fcIndex];
+  document.getElementById('fc-front').textContent = item.es;
+  document.getElementById('fc-back').textContent = item.fr;
+  document.getElementById('fc-cat').textContent = catLabel(item.cat);
+  document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${items.length}`;
+  initSwipe();
+}
+function flipCard() { document.getElementById('fc-inner').classList.toggle('flipped'); }
+function fcNav(dir) { const items = getFiltered(); fcIndex = (fcIndex + dir + items.length) % items.length; renderFlashcard(); }
+function fcMark(ok) {
+  const items = getFiltered();
+  if (ok) { mastered.add(items[fcIndex].fr); document.getElementById('mastered-count').textContent = mastered.size; }
+  else mastered.delete(items[fcIndex].fr);
+  fcNav(1);
+}
+function resetMastered() {
+  if (!mastered.size) return;
+  mastered.clear();
+  document.getElementById('mastered-count').textContent = 0;
+}
+
+function catLabel(c) { return {verbes:'Verbo',matières:'Materia',lieux:'Lugar',personnes:'Persona',sup:'Vocabulario'}[c] || c; }
+
+// ============================================================
+// PRACTICE
+// ============================================================
+function startPractice() {
+  const items = shuffle(getFiltered()).slice(0, 20);
+  const html = items.map((item, i) => {
+    return `<div class="practice-card" id="pc-${i}" data-answer="${item.fr.replace(/"/g,'&quot;')}">
+      <div class="practice-q-label">🇪🇸 Traduce al francés</div>
+      <div class="practice-q">${item.es}</div>
+      <input class="practice-input" id="pi-${i}" placeholder="Ta réponse en français..." onkeydown="if(event.key==='Enter')checkOne(${i})">
+      <div class="practice-feedback" id="pf-${i}"></div>
+    </div>`;
+  }).join('');
+  document.getElementById('practice-cards').innerHTML = html || '<p style="color:var(--muted)">No hay términos en esta categoría.</p>';
+}
+
+function normalize(s) {
+  return s.toLowerCase()
+    .replace(/[àâä]/g,'a').replace(/[éêëè]/g,'e').replace(/[îï]/g,'i')
+    .replace(/[ôö]/g,'o').replace(/[ûü]/g,'u').replace(/ñ/g,'n').replace(/ç/g,'c')
+    .replace(/[^a-z0-9\s,]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function checkOne(i) {
+  const card = document.getElementById(`pc-${i}`);
+  const input = document.getElementById(`pi-${i}`);
+  const fb = document.getElementById(`pf-${i}`);
+  const answer = card.dataset.answer;
+  const val = input.value.trim();
+  if (!val) return;
+  const correct = normalize(val) === normalize(answer) ||
+    answer.split(',').some(a => normalize(val) === normalize(a.trim()));
+  if (correct) {
+    card.classList.add('correct'); input.classList.add('correct');
+    fb.className = 'practice-feedback ok'; fb.textContent = '✓ ¡Correcto!';
+  } else {
+    card.classList.add('wrong'); input.classList.add('wrong');
+    fb.className = 'practice-feedback err'; fb.textContent = `✗ Correcto: ${answer}`;
+  }
+  input.disabled = true;
+}
+
+function checkAllPractice() {
+  document.querySelectorAll('[id^="pc-"]').forEach((_, i) => checkOne(i));
+}
+
+// ============================================================
+// MULTIPLE CHOICE
+// ============================================================
+function startMC() {
+  mcItems = shuffle(getFiltered());
+  mcIndex = 0; mcScore = 0;
+  renderMC();
+}
+function renderMC() {
+  const items = mcItems;
+  if (!items.length) { document.getElementById('mc-area').innerHTML='<p style="color:var(--muted)">Sin términos.</p>'; return; }
+  if (mcIndex >= items.length) {
+    document.getElementById('mc-area').innerHTML = `
+      <div class="exam-results">
+        <div class="exam-score ${mcScore/items.length>.7?'good':mcScore/items.length>.4?'mid':'bad'}">${mcScore}/${items.length}</div>
+        <p style="color:var(--muted);margin-top:1rem">${mcScore===items.length?'¡Perfecto! 🎉':mcScore/items.length>.7?'¡Muy bien! 👏':'Sigue practicando 💪'}</p>
+        <div class="btn-row" style="justify-content:center;margin-top:2rem">
+          <button class="btn btn-primary" onclick="startMC()">🔄 Repetir</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const item = items[mcIndex];
+  const wrongs = shuffle(items.filter(v => v !== item)).slice(0, 3).map(v => v.fr);
+  const opts = shuffle([item.fr, ...wrongs]);
+  document.getElementById('mc-area').innerHTML = `
+    <div style="color:var(--muted);font-size:0.8rem;margin-bottom:1rem">${mcIndex+1} / ${items.length} — Puntos: ${mcScore}</div>
+    <div class="mc-card">
+      <div class="mc-question">${item.es}</div>
+      <div class="mc-options">
+        ${opts.map(o => `<div class="mc-opt" onclick="selectMC(this,'${o.replace(/'/g,"\\'")}','${item.fr.replace(/'/g,"\\'")}')"><b>${o}</b></div>`).join('')}
+      </div>
+    </div>`;
+}
+function selectMC(el, chosen, correct) {
+  document.querySelectorAll('.mc-opt').forEach(o => o.classList.add('disabled'));
+  if (chosen === correct) { el.classList.add('correct'); mcScore++; }
+  else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.mc-opt').forEach(o => { if (o.textContent.trim() === correct) o.classList.add('correct'); });
+  }
+  setTimeout(() => { mcIndex++; renderMC(); }, 1200);
+}
+
+// ============================================================
+// MATCHING
+// ============================================================
+function startMatching() {
+  const items = shuffle(getFiltered()).slice(0, 8);
+  matchCorrectPairs = 0; matchTotal = items.length; matchSelected = null;
+  document.getElementById('match-score').textContent = `0 / ${matchTotal}`;
+  const lefts = shuffle(items);
+  const rights = shuffle(items);
+  document.getElementById('match-left').innerHTML = lefts.map(v =>
+    `<div class="match-item" id="ml-${v.fr}" data-key="${v.fr}" onclick="selectMatch(this,'left')">${v.es}</div>`).join('');
+  document.getElementById('match-right').innerHTML = rights.map(v =>
+    `<div class="match-item" id="mr-${v.fr}" data-key="${v.fr}" onclick="selectMatch(this,'right')">${v.fr}</div>`).join('');
+}
+function selectMatch(el, side) {
+  if (el.classList.contains('matched')) return;
+  if (!matchSelected) {
+    el.classList.add('selected'); matchSelected = { el, side };
+  } else {
+    if (matchSelected.side === side) {
+      document.querySelectorAll('.match-item.selected').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected'); matchSelected = { el, side };
+      return;
+    }
+    const a = matchSelected.el, b = el;
+    if (a.dataset.key === b.dataset.key) {
+      a.classList.remove('selected'); a.classList.add('matched');
+      b.classList.add('matched');
+      matchCorrectPairs++;
+      document.getElementById('match-score').textContent = `${matchCorrectPairs} / ${matchTotal}`;
+      if (matchCorrectPairs === matchTotal) {
+        setTimeout(() => alert('¡Perfecto! ¡Todas las parejas correctas! 🎉'), 200);
+      }
+    } else {
+      a.classList.add('wrong-match'); b.classList.add('wrong-match');
+      setTimeout(() => { a.classList.remove('selected','wrong-match'); b.classList.remove('wrong-match'); }, 400);
+    }
+    matchSelected = null;
+  }
+}
+
+// ============================================================
+// FILL IN THE BLANK
+// ============================================================
+const fillTemplates = [
+  (v) => ({ text: `En el colegio, el/la profesor/a de <b>${v.es}</b> se llama «<input class="fill-blank" data-ans="${v.fr}" placeholder="...">».`, ans: v.fr }),
+  (v) => ({ text: `En francés, «${v.es}» se dice «<input class="fill-blank" data-ans="${v.fr}" placeholder="...">».`, ans: v.fr }),
+  (v) => ({ text: `La traducción al español de «<b>${v.fr}</b>» es «<input class="fill-blank" data-ans="${v.es}" placeholder="...">».`, ans: v.es }),
+];
+function startFill() {
+  const items = shuffle(getFiltered()).slice(0, 10);
+  const html = items.map((v, i) => {
+    const tmpl = fillTemplates[i % fillTemplates.length](v);
+    return `<div class="fill-sentence" id="fs-${i}">
+      <div class="fill-text">${tmpl.text}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('fill-area').innerHTML = html || '<p style="color:var(--muted)">Sin términos.</p>';
+}
+function checkFill() {
+  document.querySelectorAll('.fill-blank').forEach(inp => {
+    const val = inp.value.trim();
+    const ans = inp.dataset.ans;
+    if (!val) return;
+    const ok = normalize(val) === normalize(ans) || ans.split(',').some(a => normalize(val) === normalize(a.trim()));
+    inp.classList.toggle('correct', ok);
+    inp.classList.toggle('wrong', !ok);
+    if (!ok) inp.title = `Respuesta: ${ans}`;
+  });
+}
+
+// ============================================================
+// EXAM  — smart retry system
+// correctCount[fr] = number of times answered correctly (need 2 to graduate)
+// pendingPool = items not yet seen or failed this session
+// ============================================================
+let examRunning = false;
+let examCorrectCount = {}; // fr -> times correct
+let examPendingPool = [];  // items still to master (not yet ×2 correct)
+let examRound = 0;
+
+function resetExamSession() {
+  examCorrectCount = {};
+  examPendingPool = [];
+  examRound = 0;
+}
+
+function renderExamStart() {
+  examRunning = false;
+  clearInterval(examTimer);
+  resetExamSession();
+  const items = getFiltered();
+  document.getElementById('exam-area').innerHTML = `
+    <div style="text-align:center;padding:3rem 1rem">
+      <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent2);margin-bottom:1rem">📝 Modo Examen</div>
+      <p style="color:var(--muted);margin-bottom:2rem">${items.length} términos. Necesitas acertar cada uno <b style="color:var(--accent3)">2 veces</b> para dominarlo.<br>Tienes 5 minutos por ronda. Sin pistas.</p>
+      <button class="btn btn-primary" onclick="startExamRound(true)">Comenzar examen</button>
+    </div>`;
+}
+
+function startExamRound(fresh) {
+  clearInterval(examTimer);
+  examRound++;
+  const all = getFiltered();
+
+  if (fresh) {
+    // First round: all items shuffled, take 20
+    examPendingPool = shuffle(all);
+  }
+  // Items not yet mastered (correct < 2)
+  const unmastered = examPendingPool.filter(v => (examCorrectCount[v.fr] || 0) < 2);
+  if (unmastered.length === 0) {
+    renderExamComplete();
+    return;
+  }
+
+  // Build this round: failed items first, then unseen ones, max 20
+  const failed = unmastered.filter(v => examCorrectCount[v.fr] !== undefined && (examCorrectCount[v.fr] || 0) < 2 && examCorrectCount[v.fr] < 1);
+  // "seen but wrong at least once" vs "never seen" — prioritize failed, fill with unseen
+  const neverSeen = unmastered.filter(v => examCorrectCount[v.fr] === undefined);
+  const onceCorrect = unmastered.filter(v => examCorrectCount[v.fr] === 1);
+  // Priority: once-correct (need 2nd pass) + failed + neverSeen
+  const priority = shuffle([...onceCorrect, ...failed]);
+  const fill = shuffle(neverSeen);
+  const roundItems = [...priority, ...fill].slice(0, 20);
+
+  examItems = roundItems;
+  examAnswers = new Array(roundItems.length).fill('');
+  examRunning = true;
+
+  const totalLeft = unmastered.length;
+  const mastered2 = all.length - totalLeft;
+
+  let elapsed = 0; const TOTAL = 300;
+  let html = `
+    <div class="exam-header">
+      <div>
+        <span style="color:var(--muted);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em">Tiempo</span>
+        <div class="exam-timer" id="exam-timer">5:00</div>
+      </div>
+      <div style="text-align:center">
+        <span style="color:var(--muted);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em">Ronda</span>
+        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--accent)">${examRound}</div>
+      </div>
+      <div style="text-align:right">
+        <span style="color:var(--muted);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em">Dominados</span>
+        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--success)">${mastered2}/${all.length}</div>
+      </div>
+    </div>
+    <div class="exam-progress-bar"><div class="exam-progress-fill" id="exam-prog" style="width:0%"></div></div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+    ${roundItems.map((v,i) => `
+      <div class="practice-card" id="ec-${i}">
+        <div class="practice-q-label">🇪🇸 Traduce al francés</div>
+        <div class="practice-q">${v.es}</div>
+        <input class="practice-input" id="ei-${i}" placeholder="Ta réponse en français..."
+          oninput="examAnswers[${i}]=this.value"
+          onkeydown="if(event.key==='Enter'&&${i}<${roundItems.length-1})document.getElementById('ei-${i+1}').focus()">
+      </div>`).join('')}
+    </div>
+    <div class="btn-row" style="margin-top:1.5rem;justify-content:center">
+      <button class="btn btn-primary" onclick="finishExam()">Entregar ronda ✓</button>
+    </div>`;
+  document.getElementById('exam-area').innerHTML = html;
+  document.getElementById('ei-0').focus();
+  examTimer = setInterval(() => {
+    elapsed++;
+    const remaining = TOTAL - elapsed;
+    const m = Math.floor(remaining/60), s = remaining%60;
+    const timerEl = document.getElementById('exam-timer');
+    if (!timerEl) { clearInterval(examTimer); return; }
+    timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    timerEl.classList.toggle('urgent', remaining <= 30);
+    document.getElementById('exam-prog').style.width = (elapsed/TOTAL*100)+'%';
+    if (remaining <= 0) finishExam();
+  }, 1000);
+}
+
+function finishExam() {
+  if (!examRunning) return;
+  examRunning = false;
+  clearInterval(examTimer);
+  examItems.forEach((v,i) => {
+    const inp = document.getElementById(`ei-${i}`);
+    if (inp) examAnswers[i] = inp.value.trim();
+  });
+  let correct = 0;
+  const details = examItems.map((v,i) => {
+    const val = examAnswers[i] || '';
+    const ok = normalize(val) === normalize(v.fr) || v.fr.split(',').some(a => normalize(val) === normalize(a.trim()));
+    if (ok) {
+      correct++;
+      examCorrectCount[v.fr] = (examCorrectCount[v.fr] || 0) + 1;
+    } else {
+      // Mark as seen but failed: set to 0 if never seen, keep if already had some
+      if (examCorrectCount[v.fr] === undefined) examCorrectCount[v.fr] = 0;
+      // If they had 1 correct before, failing resets back to 0
+      else if (examCorrectCount[v.fr] >= 1) examCorrectCount[v.fr] = 0;
+    }
+    return { es: v.es, expected: v.fr, given: val, ok };
+  });
+
+  const all = getFiltered();
+  const mastered2 = all.filter(v => (examCorrectCount[v.fr] || 0) >= 2).length;
+  const stillLeft = all.length - mastered2;
+  const pct = Math.round(correct/examItems.length*100);
+  const cls = pct >= 70 ? 'good' : pct >= 40 ? 'mid' : 'bad';
+
+  const allDone = stillLeft === 0;
+
+  let html = `
+    <div class="exam-results">
+      <div class="exam-score ${cls}">${correct}/${examItems.length}</div>
+      <div style="color:var(--muted);margin-top:0.5rem">Ronda ${examRound} — ${pct}% de aciertos</div>
+      <div style="margin-top:0.5rem;display:flex;gap:1rem;justify-content:center;font-size:0.85rem">
+        <span style="color:var(--success)">✓ Dominados: ${mastered2}/${all.length}</span>
+        <span style="color:var(--warn)">⏳ Por dominar: ${stillLeft}</span>
+      </div>
+      <div class="result-details" style="max-height:340px;overflow-y:auto;margin-top:1rem">
+        ${details.map(d => `<div class="result-row ${d.ok?'ok':'err'}">
+          <span><b>${d.es}</b></span>
+          <span>${d.ok ? '✓ '+d.given : `✗ "${d.given||'—'}" → ${d.expected}`}</span>
+        </div>`).join('')}
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:2rem">
+        ${allDone
+          ? `<button class="btn btn-success" onclick="renderExamComplete()">🏆 Ver resultado final</button>`
+          : `<button class="btn btn-primary" onclick="startExamRound(false)">➡ Siguiente ronda (${stillLeft} pendientes)</button>`
+        }
+        <button class="btn btn-ghost" onclick="renderExamStart()">↩ Reiniciar</button>
+      </div>
+    </div>`;
+  document.getElementById('exam-area').innerHTML = html;
+}
+
+function renderExamComplete() {
+  const all = getFiltered();
+  document.getElementById('exam-area').innerHTML = `
+    <div class="exam-results">
+      <div style="font-size:3rem">🏆</div>
+      <div class="exam-score good" style="margin-top:0.5rem">${all.length}/${all.length}</div>
+      <div style="color:var(--success);font-family:'Syne',sans-serif;font-size:1.1rem;margin-top:0.5rem">¡Has dominado todos los términos en ${examRound} ronda${examRound>1?'s':''}!</div>
+      <div class="btn-row" style="justify-content:center;margin-top:2rem">
+        <button class="btn btn-primary" onclick="renderExamStart()">🔄 Empezar de nuevo</button>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// SWIPE GESTURES FOR FLASHCARDS
+// ============================================================
+function initSwipe() {
+  const scene = document.querySelector('.flashcard-scene');
+  if (!scene || scene._swipeInit) return;
+  scene._swipeInit = true;
+  let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+  scene.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive: true });
+  scene.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dt = Date.now() - touchStartTime;
+    const absDx = Math.abs(dx), absDy = Math.abs(dy);
+    if (absDx > 40 && absDx > absDy * 1.5 && dt < 400) {
+      e.preventDefault();
+      if (dx > 0) fcNav(-1); else fcNav(1);
+    }
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderBrowse();
+</script>
+</body>
+</html>
